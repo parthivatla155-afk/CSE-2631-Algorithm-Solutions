@@ -1,0 +1,8 @@
+{
+  "name": "CSE 2631 Algorithm Solutions",
+  "description": "Complete step-by-step solutions and interactive algorithm simulators for ITER CSE 2631 Practice Sets 04 (CO4 Greedy) and 05 (CO5 Divide and Conquer).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
