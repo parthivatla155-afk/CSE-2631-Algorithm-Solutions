@@ -6,15 +6,19 @@ import {
   Printer,
   RotateCcw,
   Search,
+  BookOpen,
+  PlayCircle,
+  FileText,
 } from 'lucide-react';
 import { CO4_QUESTIONS, COURSE_OUTCOMES } from './data/co4Solutions';
 import { CO5_QUESTIONS } from './data/co5Solutions';
 import { CourseOutcome, LearningLevel, PracticeQuestion, SimulatorKind } from './types/solutions';
 import QuestionView from './components/QuestionView';
 import SimulatorRenderer from './components/SimulatorRenderer';
+import StudyGuide from './components/StudyGuide';
 
 const ALL_QUESTIONS: PracticeQuestion[] = [...CO4_QUESTIONS, ...CO5_QUESTIONS];
-const STORAGE_KEY = 'cse2631_reviewed_questions_v1';
+const STORAGE_KEY = 'cse2631_reviewed_questions_v2';
 
 const LAB_ITEMS: { id: SimulatorKind; label: string; ref: string }[] = [
   { id: 'interval-q1', label: 'Interval Scheduling', ref: 'CO4 Q1, Q2, Q10, Q16' },
@@ -30,6 +34,7 @@ const LAB_ITEMS: { id: SimulatorKind; label: string; ref: string }[] = [
 ];
 
 export default function App() {
+  const [currentTab, setCurrentTab] = useState<'questions' | 'labs' | 'guide'>('questions');
   const [coFilter, setCoFilter] = useState<'ALL' | CourseOutcome>('ALL');
   const [llFilter, setLlFilter] = useState<'ALL' | LearningLevel>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -110,6 +115,7 @@ export default function App() {
   };
 
   const jumpToQuestion = (q: PracticeQuestion) => {
+    setCurrentTab('questions');
     setCoFilter('ALL');
     setLlFilter('ALL');
     setSearchQuery('');
@@ -122,12 +128,6 @@ export default function App() {
       const el = document.getElementById(q.id);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 30);
-  };
-
-  const selectSetNav = (target: 'ALL' | CourseOutcome) => {
-    setCoFilter(target);
-    const el = document.getElementById('solutions-workspace');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const reviewedCount = reviewedIds.size;
@@ -148,40 +148,34 @@ export default function App() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
             <button
               type="button"
-              onClick={() => selectSetNav('ALL')}
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+              onClick={() => setCurrentTab('questions')}
+              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 ${
+                currentTab === 'questions' ? 'text-blue-700 font-semibold' : ''
+              }`}
             >
-              All Questions
+              Practice Sets
             </button>
             <button
               type="button"
-              onClick={() => selectSetNav('CO4')}
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-            >
-              CO4 Greedy
-            </button>
-            <button
-              type="button"
-              onClick={() => selectSetNav('CO5')}
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-            >
-              CO5 Divide &amp; Conquer
-            </button>
-            <a
-              href="#labs"
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+              onClick={() => setCurrentTab('labs')}
+              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 ${
+                currentTab === 'labs' ? 'text-blue-700 font-semibold' : ''
+              }`}
             >
               Interactive Labs
-            </a>
-            <a
-              href="#outcomes"
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentTab('guide')}
+              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 ${
+                currentTab === 'guide' ? 'text-blue-700 font-semibold' : ''
+              }`}
             >
-              Course Outcomes
-            </a>
+              Study Guide
+            </button>
           </nav>
 
-          <div className="shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => window.print()}
@@ -209,10 +203,10 @@ export default function App() {
                 <span>2026–2027</span>
               </div>
               <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 [text-wrap:balance]">
-                Practice Sets 04 &amp; 05 — Complete Solutions
+                Practice Sets 04 &amp; 05 — Complete Solutions &amp; Simulator Hub
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-                Step-by-step proofs, worked tables, complexity derivations, and interactive algorithm visualizers for all 21 Greedy Algorithm questions (CO4) and 17 Divide-and-Conquer questions (CO5).
+                Explore step-by-step proofs, worked tables, complexity derivations, and interactive simulators for all 38 practice questions.
               </p>
             </div>
 
@@ -246,233 +240,278 @@ export default function App() {
               )}
             </div>
           </div>
+
+          {/* Tab Bar */}
+          <div className="flex flex-wrap items-center gap-2 mt-8 pt-6 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setCurrentTab('questions')}
+              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
+                currentTab === 'questions'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              All 38 Solutions Explorer
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentTab('labs')}
+              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
+                currentTab === 'labs'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <PlayCircle className="w-3.5 h-3.5" />
+              Interactive Algorithm Labs ({LAB_ITEMS.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentTab('guide')}
+              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
+                currentTab === 'guide'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Conceptual Study Guide
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* Main Two-Column Solutions Workspace */}
-      <main id="solutions-workspace" className="max-w-[1360px] mx-auto px-4 sm:px-6 py-8">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          {/* Left Sticky Question Navigator */}
-          <aside className="w-full lg:w-72 shrink-0 lg:sticky lg:top-24 rounded-xl border border-slate-200 bg-white p-4 no-print">
-            <div className="text-xs font-semibold text-slate-900 mb-3">Question Index</div>
+      {/* Main Content Area */}
+      <main className="max-w-[1360px] mx-auto px-4 sm:px-6 py-8">
+        {currentTab === 'guide' && <StudyGuide />}
 
-            <div className="space-y-4 max-h-[calc(100vh-12rem)] overflow-y-auto pr-1">
-              <div>
-                <div className="text-[11px] font-semibold text-slate-500 mb-2">
-                  Practice Set 04 · CO4 Greedy (21)
-                </div>
-                <div className="grid grid-cols-7 gap-1">
-                  {CO4_QUESTIONS.map((q) => {
-                    const done = reviewedIds.has(q.id);
-                    return (
-                      <button
-                        key={q.id}
-                        type="button"
-                        onClick={() => jumpToQuestion(q)}
-                        title={`CO4 Q${q.slNo}: ${q.topic}`}
-                        className={`h-8 rounded-md font-mono text-xs font-medium tabular-nums border transition-colors ${
-                          done
-                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800'
-                        }`}
-                      >
-                        {q.slNo}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="border-t border-slate-100 pt-3">
-                <div className="text-[11px] font-semibold text-slate-500 mb-2">
-                  Practice Set 05 · CO5 Divide &amp; Conquer (17)
-                </div>
-                <div className="grid grid-cols-7 gap-1">
-                  {CO5_QUESTIONS.map((q) => {
-                    const done = reviewedIds.has(q.id);
-                    return (
-                      <button
-                        key={q.id}
-                        type="button"
-                        onClick={() => jumpToQuestion(q)}
-                        title={`CO5 Q${q.slNo}: ${q.topic}`}
-                        className={`h-8 rounded-md font-mono text-xs font-medium tabular-nums border transition-colors ${
-                          done
-                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800'
-                        }`}
-                      >
-                        {q.slNo}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="border-t border-slate-100 pt-3 flex items-center gap-2 text-[11px] text-slate-500">
-                <Check className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Green cells indicate reviewed questions</span>
-              </div>
-            </div>
-          </aside>
-
-          {/* Right Workspace Content */}
-          <div className="flex-1 min-w-0 space-y-6 w-full">
-            {/* Filter & Search Toolbar */}
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 no-print">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                {/* Set Segmented Control */}
-                <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-                  {(
-                    [
-                      ['ALL', 'All (38)'],
-                      ['CO4', 'CO4 Greedy (21)'],
-                      ['CO5', 'CO5 Divide & Conquer (17)'],
-                    ] as const
-                  ).map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setCoFilter(val)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                        coFilter === val
-                          ? 'bg-white text-slate-900 shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Search Input */}
-                <div className="relative flex-1 min-w-[220px] max-w-sm">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search topic, algorithm, or keyword..."
-                    className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                {/* Learning Level Filter */}
-                <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
-                  {(['ALL', 'L-2', 'L-3', 'L-4', 'L-5', 'L-6'] as const).map((lvl) => (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setLlFilter(lvl)}
-                      className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                        llFilter === lvl
-                          ? 'bg-blue-700 text-white shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {lvl === 'ALL' ? 'All Levels' : lvl}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-500 tabular-nums mr-1">
-                    Showing {filteredQuestions.length} of {totalCount}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={expandAllFiltered}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    <ChevronsUpDown className="w-3.5 h-3.5" />
-                    Expand All
-                  </button>
-                  <button
-                    type="button"
-                    onClick={collapseAllFiltered}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    <ChevronsDownUp className="w-3.5 h-3.5" />
-                    Collapse All
-                  </button>
-                </div>
-              </div>
+        {currentTab === 'labs' && (
+          <div className="space-y-6">
+            <div className="mb-4">
+              <h2 className="font-display text-2xl font-bold text-slate-900">
+                Interactive Algorithm Workbench
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                Test edge cases, edit inputs, and trace greedy and divide-and-conquer executions step by step.
+              </p>
             </div>
 
-            {/* Question List */}
-            {filteredQuestions.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-10 text-center space-y-2">
-                <p className="text-sm font-medium text-slate-900">
-                  No questions match your current filters.
-                </p>
+            <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2">
+              {LAB_ITEMS.map((lab) => (
                 <button
+                  key={lab.id}
                   type="button"
-                  onClick={() => {
-                    setCoFilter('ALL');
-                    setLlFilter('ALL');
-                    setSearchQuery('');
-                  }}
-                  className="px-4 py-2 text-xs font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800"
-                >
-                  Clear Filters
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-5">
-                {filteredQuestions.map((q) => (
-                  <QuestionView
-                    key={q.id}
-                    question={q}
-                    isExpanded={expandedIds.has(q.id)}
-                    isReviewed={reviewedIds.has(q.id)}
-                    onToggleExpand={() => toggleExpand(q.id)}
-                    onToggleReviewed={() => toggleReviewed(q.id)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Dedicated Interactive Algorithm Labs Workbench */}
-        <section id="labs" className="mt-14 pt-10 border-t border-slate-200 no-print">
-          <div className="mb-5">
-            <h2 className="font-display text-2xl font-bold text-slate-900">
-              Interactive Algorithm Workbench
-            </h2>
-            <p className="text-sm text-slate-600 mt-1">
-              Test edge cases, edit inputs, and trace greedy and divide-and-conquer executions step by step.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2 mb-5">
-            {LAB_ITEMS.map((lab) => (
-              <button
-                key={lab.id}
-                type="button"
-                onClick={() => setActiveLab(lab.id)}
-                className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors text-left whitespace-nowrap shrink-0 ${
-                  activeLab === lab.id
-                    ? 'bg-blue-700 text-white'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <span>{lab.label}</span>
-                <span
-                  className={`ml-1.5 text-[11px] ${
-                    activeLab === lab.id ? 'text-blue-100' : 'text-slate-400'
+                  onClick={() => setActiveLab(lab.id)}
+                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors text-left whitespace-nowrap shrink-0 ${
+                    activeLab === lab.id
+                      ? 'bg-blue-700 text-white'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >
-                  · {lab.ref}
-                </span>
-              </button>
-            ))}
-          </div>
+                  <span>{lab.label}</span>
+                  <span
+                    className={`ml-1.5 text-[11px] ${
+                      activeLab === lab.id ? 'text-blue-100' : 'text-slate-400'
+                    }`}
+                  >
+                    · {lab.ref}
+                  </span>
+                </button>
+              ))}
+            </div>
 
-          <SimulatorRenderer kind={activeLab} />
-        </section>
+            <SimulatorRenderer kind={activeLab} />
+          </div>
+        )}
+
+        {currentTab === 'questions' && (
+          <div className="flex flex-col lg:flex-row gap-8 items-start">
+            {/* Left Sticky Question Navigator */}
+            <aside className="w-full lg:w-72 shrink-0 lg:sticky lg:top-24 rounded-xl border border-slate-200 bg-white p-4 no-print">
+              <div className="text-xs font-semibold text-slate-900 mb-3">Question Index</div>
+
+              <div className="space-y-4 max-h-[calc(100vh-12rem)] overflow-y-auto pr-1">
+                <div>
+                  <div className="text-[11px] font-semibold text-slate-500 mb-2">
+                    Practice Set 04 · CO4 Greedy (21)
+                  </div>
+                  <div className="grid grid-cols-7 gap-1">
+                    {CO4_QUESTIONS.map((q) => {
+                      const done = reviewedIds.has(q.id);
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          onClick={() => jumpToQuestion(q)}
+                          title={`CO4 Q${q.slNo}: ${q.topic}`}
+                          className={`h-8 rounded-md font-mono text-xs font-medium tabular-nums border transition-colors ${
+                            done
+                              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800'
+                          }`}
+                        >
+                          {q.slNo}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 pt-3">
+                  <div className="text-[11px] font-semibold text-slate-500 mb-2">
+                    Practice Set 05 · CO5 Divide &amp; Conquer (17)
+                  </div>
+                  <div className="grid grid-cols-7 gap-1">
+                    {CO5_QUESTIONS.map((q) => {
+                      const done = reviewedIds.has(q.id);
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          onClick={() => jumpToQuestion(q)}
+                          title={`CO5 Q${q.slNo}: ${q.topic}`}
+                          className={`h-8 rounded-md font-mono text-xs font-medium tabular-nums border transition-colors ${
+                            done
+                              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800'
+                          }`}
+                        >
+                          {q.slNo}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 pt-3 flex items-center gap-2 text-[11px] text-slate-500">
+                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>Green cells indicate reviewed questions</span>
+                </div>
+              </div>
+            </aside>
+
+            {/* Right Workspace Content */}
+            <div className="flex-1 min-w-0 space-y-6 w-full">
+              {/* Filter & Search Toolbar */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 no-print">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  {/* Set Segmented Control */}
+                  <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+                    {(
+                      [
+                        ['ALL', 'All (38)'],
+                        ['CO4', 'CO4 Greedy (21)'],
+                        ['CO5', 'CO5 Divide & Conquer (17)'],
+                      ] as const
+                    ).map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setCoFilter(val)}
+                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          coFilter === val
+                            ? 'bg-white text-slate-900 shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Search Input */}
+                  <div className="relative flex-1 min-w-[220px] max-w-sm">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search topic, algorithm, or keyword..."
+                      className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                  {/* Learning Level Filter */}
+                  <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+                    {(['ALL', 'L-2', 'L-3', 'L-4', 'L-5', 'L-6'] as const).map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => setLlFilter(lvl)}
+                        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          llFilter === lvl
+                            ? 'bg-blue-700 text-white shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {lvl === 'ALL' ? 'All Levels' : lvl}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-slate-500 tabular-nums mr-1">
+                      Showing {filteredQuestions.length} of {totalCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={expandAllFiltered}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                    >
+                      <ChevronsUpDown className="w-3.5 h-3.5" />
+                      Expand All
+                    </button>
+                    <button
+                      type="button"
+                      onClick={collapseAllFiltered}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                    >
+                      <ChevronsDownUp className="w-3.5 h-3.5" />
+                      Collapse All
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Question List */}
+              {filteredQuestions.length === 0 ? (
+                <div className="rounded-xl border border-slate-200 bg-white p-10 text-center space-y-2">
+                  <p className="text-sm font-medium text-slate-900">
+                    No questions match your current filters.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCoFilter('ALL');
+                      setLlFilter('ALL');
+                      setSearchQuery('');
+                    }}
+                    className="px-4 py-2 text-xs font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {filteredQuestions.map((q) => (
+                    <QuestionView
+                      key={q.id}
+                      question={q}
+                      isExpanded={expandedIds.has(q.id)}
+                      isReviewed={reviewedIds.has(q.id)}
+                      onToggleExpand={() => toggleExpand(q.id)}
+                      onToggleReviewed={() => toggleReviewed(q.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Course Outcomes Reference Table */}
         <section id="outcomes" className="mt-14 pt-10 border-t border-slate-200">
